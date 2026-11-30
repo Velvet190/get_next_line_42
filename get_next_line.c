@@ -6,7 +6,7 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/11/30 15:48:06 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/11/30 17:17:02 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,34 +18,28 @@
 
 char *get_next_line(int fd)
 {
-    char *buffer = malloc(sizeof(char));
-    int i = 0;
-    int j = 0;
-    int itemp = 0;
-    static char *temp = 0;
-    static char *temp2 = 0;
-    read(fd, buffer, BUFFER_SIZE);
-    ft_strjoin(temp2, buffer);
-    while (buffer[i] && buffer[i] == '\n')
-        i++;
-    if (buffer[i] == '\n')
+    char *buffer;
+    char *result;
+    char *temp;
+    int bytes_read;
+    int i;
+    
+    buffer = malloc(BUFFER_SIZE+1);
+    result = malloc(1);
+    result[0] = '\0';
+    while ((bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0)
     {
-        itemp = i;
-        i = 0;
-        while (i < itemp)
-        {
-            temp[i] = buffer[i];
-            i++;
-        }
-        while (buffer[i])
-        {
-            temp2[j] = buffer[i];
-            j++;
-            i++;
-        }
-        return(temp);
+        buffer[bytes_read] = '\0';
+        
+        temp = ft_strjoin(result, buffer);
+        free(result);
+        result = temp;
     }
-    return(buffer);
+    i = 0;
+    while (result[i] && result[i] != '\n')
+        i++;
+    free(buffer);
+    return(result);
 }
 
 int	main(void)
@@ -53,12 +47,5 @@ int	main(void)
     int fd;
     fd = open("fichier.txt", O_RDONLY);
     printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-    printf("%s\n",get_next_line(fd));
-
     return (0);
 }

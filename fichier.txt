@@ -1,3 +1,2 @@
-Bonjour
-Velvet
-42
+Bonjour Velvet
+Bienvenue a 42 !
