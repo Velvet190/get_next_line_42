@@ -6,7 +6,7 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/12/01 12:46:58 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/12/01 12:50:32 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,8 +33,8 @@ char	*gnl_sep(char *str, int pos)
 		line[i] = str[i];
 		i++;
 	}
-	line[i] = '\0';
-	line[i + 1] = '\n';
+	line[pos] = '\n';
+	line[pos + 1] = '\0';
 	i = pos + 1;
 	j = 0;
 	while (str[i])
