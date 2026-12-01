@@ -6,7 +6,7 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/12/01 12:35:57 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/12/01 12:42:24 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,26 +21,28 @@ char	*gnl_sep(char *str, int pos)
 	char	*line;
 	char	*remaining;
 	int		i;
+	int		j;
 
     i = 0;
-    line = malloc(i + 2);
+    line = malloc(pos + 2);
     remaining = malloc(ft_strlen(str) + 1);
 	if (!str)
 		return (" ");
-	while (str[i] && pos < i)
+	while (str[i] && pos > i)
 	{
-		line[i] = str[0];
-		pos++;
+		line[i] = str[i];
 		i++;
-		str++;
 	}
 	line[i] = '\0';
-	i = 0;
-	while (str[i])
-	{
-		remaining[i] = str[i];
-		i++;
-	}
+	i = pos + 1;
+    j = 0;
+    while (str[i])
+    {
+        remaining[j] = str[i];
+        i++;
+        j++;
+    }
+    remaining[j] = '\0';
 	return (line);
 }
 
@@ -74,6 +76,7 @@ int	main(void)
 {
 	int fd;
 	fd = open("fichier.txt", O_RDONLY);
+	printf("%s\n", get_next_line(fd));
 	printf("%s\n", get_next_line(fd));
 	return (0);
 }
