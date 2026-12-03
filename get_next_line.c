@@ -6,7 +6,7 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/12/01 12:51:50 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/12/03 13:31:37 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,67 +16,63 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-char	*gnl_sep(char *str, int pos)
+int	check_n(char *buffer)
 {
-	char		*line;
-	static char	*remaining;
-	int			i;
-	int			j;
+	int	i;
 
 	i = 0;
-	line = malloc(pos + 2);
-	remaining = malloc(ft_strlen(str) + 1);
-	if (!str)
-		return (" ");
-	while (str[i] && pos > i)
+	while (buffer[i])
 	{
-		line[i] = str[i];
-		i++;
+		if (buffer[i] != '\n')
+			i++;
+		else
+			return (0);
 	}
-	line[pos] = '\n';
-	line[pos + 1] = '\0';
-	i = pos + 1;
-	j = 0;
-	while (str[i])
+	return (1);
+}
+
+char	*read_to_stash(int fd, char *buf)
+{
+	char	*result;
+	char	*temp;
+	int		bytes_read;
+
+	buf = malloc(BUFFER_SIZE + 1);
+	result = malloc(1);
+	result[0] = '\0';
+	while (((bytes_read = read(fd, buf, BUFFER_SIZE)) > 0)
+		&& check_n(buf) == 1)
 	{
-		remaining[j] = str[i];
-		i++;
-		j++;
+		buf[bytes_read] = '\0';
+		temp = ft_strjoin(result, buf);
+		free(result);
+		result = temp;
 	}
-	remaining[j] = '\0';
-	return (line);
+	return (result);
 }
 
 char	*get_next_line(int fd)
 {
-	char	*buffer;
-	char	*result;
-	char	*temp;
-	int		bytes_read;
-	int		i;
+	static char	*stash;
+	//char		*line;
 
-	buffer = malloc(BUFFER_SIZE + 1);
-	result = malloc(1);
-	result[0] = '\0';
-	while ((bytes_read = read(fd, buffer, BUFFER_SIZE)) > 0)
-	{
-		buffer[bytes_read] = '\0';
-		temp = ft_strjoin(result, buffer);
-		free(result);
-		result = temp;
-	}
-	i = 0;
-	while (result[i] && result[i] != '\n')
-		i++;
-	temp = gnl_sep(result, i);
-	free(buffer);
-	return (temp);
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	stash = read_to_stash(fd, stash); // lit jusqu'à trouver '\n' ou EOF
+	if (!stash)
+		return (NULL);
+	// line = extract_line(stash);
+	// copie jusqu'au '\n' inclus (ou jusqu'à '\0')
+	// stash = clean_stash(stash);         // garde ce qui suit le '\n',
+	//free l'ancien
+	return (stash);
 }
 
 int	main(void)
 {
 	int fd;
 	fd = open("fichier.txt", O_RDONLY);
+	printf("%s\n", get_next_line(fd));
 	printf("%s\n", get_next_line(fd));
 	printf("%s\n", get_next_line(fd));
 	return (0);
