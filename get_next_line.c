@@ -6,7 +6,7 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/12/03 21:45:54 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/12/03 22:18:32 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,22 +48,20 @@ char	*join_free(char *stash, char *buf)
 char	*read_to_stash(int fd, char *stash)
 {
 	char	*buf;
-	int		bytes_read;
+	int		bytes;
 
+	if (check_n(stash))
+		return (stash);
 	buf = malloc(BUFFER_SIZE + 1);
 	if (!buf)
-		return (NULL);
-	bytes_read = 1;
-	while (bytes_read > 0 && !check_n(stash))
+		return (free(stash), NULL);
+	bytes = 1;
+	while (bytes > 0 && !check_n(stash))
 	{
-		bytes_read = read(fd, buf, BUFFER_SIZE);
-		if (bytes_read < 0)
-		{
-			free(buf);
-			free(stash);
-			return (NULL);
-		}
-		buf[bytes_read] = '\0';
+		bytes = read(fd, buf, BUFFER_SIZE);
+		if (bytes < 0)
+			return (free(buf), free(stash), NULL);
+		buf[bytes] = '\0';
 		stash = join_free(stash, buf);
 	}
 	free(buf);
@@ -72,22 +70,24 @@ char	*read_to_stash(int fd, char *stash)
 
 char	*extract_line(char *stash)
 {
-	int		i;
+	char	*line;
 	int		len;
-	char	*res;
+	int		i;
 
-	if (!stash || stash[0] == '\0')
+	if (!stash || !stash[0])
+		return (NULL);
+	len = ft_strlen_for_n(stash);
+	line = malloc(len + 1);
+	if (!line)
 		return (NULL);
 	i = 0;
-	len = ft_strlen_for_n(stash);
-	res = malloc((len + 1));
 	while (i < len)
 	{
-		res[i] = stash[i];
+		line[i] = stash[i];
 		i++;
 	}
-	res[i] = '\0';
-	return (res);
+	line[i] = '\0';
+	return (line);
 }
 
 char	*get_next_line(int fd)
@@ -102,11 +102,7 @@ char	*get_next_line(int fd)
 		return (NULL);
 	line = extract_line(stash);
 	if (!line)
-	{
-		free(stash);
-		stash = NULL;
-		return (NULL);
-	}
+		return (free(stash), stash = NULL, NULL);
 	stash = clean_stash(stash);
 	return (line);
 }
