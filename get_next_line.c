@@ -6,63 +6,78 @@
 /*   By: vlaval-a <vlaval-a@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/30 15:44:05 by vlaval-a          #+#    #+#             */
-/*   Updated: 2026/12/03 22:18:32 by vlaval-a         ###   ########.fr       */
+/*   Updated: 2026/12/04 03:35:30 by vlaval-a         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-#include <fcntl.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 
 char	*clean_stash(char *stash)
 {
 	char	*res;
-	int		i;
+	size_t	i;
+	size_t	len;
 
-	i = 0;
-	while (stash[i] && stash[i] != '\n')
-		i++;
-	if (!stash[i] || !stash[i + 1])
-	{
-		free(stash);
-		return (NULL);
-	}
-	res = ft_strdup(stash + i + 1);
+	i = ft_strlen_for_n(stash);
+	len = ft_strlen(stash);
+	if (i == len)
+		return (free_both(stash, NULL));
+	res = malloc(len - i + 1);
+	if (!res)
+		return (free_both(stash, NULL));
+	ft_copy(res, stash + i, len - i);
+	res[len - i] = '\0';
 	free(stash);
 	return (res);
 }
 
-char	*join_free(char *stash, char *buf)
+char	*append(char *stash, char *buf, size_t *len, size_t *cap)
 {
-	char	*temp;
+	char	*res;
+	size_t	n;
 
-	if (!stash)
-		return (ft_strjoin("", buf));
-	temp = ft_strjoin(stash, buf);
-	free(stash);
-	return (temp);
+	n = ft_strlen(buf);
+	if (*len + n + 1 > *cap)
+	{
+		*cap = (*len + n + 1) * 2;
+		res = malloc(*cap);
+		if (!res)
+			return (free_both(stash, NULL));
+		ft_copy(res, stash, *len);
+		free(stash);
+		stash = res;
+	}
+	ft_copy(stash + *len, buf, n);
+	*len += n;
+	stash[*len] = '\0';
+	return (stash);
 }
 
 char	*read_to_stash(int fd, char *stash)
 {
 	char	*buf;
 	int		bytes;
+	size_t	len;
+	size_t	cap;
 
-	if (check_n(stash))
-		return (stash);
 	buf = malloc(BUFFER_SIZE + 1);
 	if (!buf)
-		return (free(stash), NULL);
+		return (free_both(stash, NULL));
+	buf[0] = '\0';
 	bytes = 1;
-	while (bytes > 0 && !check_n(stash))
+	len = ft_strlen(stash);
+	cap = 0;
+	while (bytes > 0 && !check_n(buf))
 	{
 		bytes = read(fd, buf, BUFFER_SIZE);
 		if (bytes < 0)
-			return (free(buf), free(stash), NULL);
+			return (free_both(buf, stash));
 		buf[bytes] = '\0';
-		stash = join_free(stash, buf);
+		stash = append(stash, buf, &len, &cap);
+		if (!stash)
+			return (free_both(buf, NULL));
 	}
 	free(buf);
 	return (stash);
@@ -71,8 +86,7 @@ char	*read_to_stash(int fd, char *stash)
 char	*extract_line(char *stash)
 {
 	char	*line;
-	int		len;
-	int		i;
+	size_t	len;
 
 	if (!stash || !stash[0])
 		return (NULL);
@@ -80,13 +94,8 @@ char	*extract_line(char *stash)
 	line = malloc(len + 1);
 	if (!line)
 		return (NULL);
-	i = 0;
-	while (i < len)
-	{
-		line[i] = stash[i];
-		i++;
-	}
-	line[i] = '\0';
+	ft_copy(line, stash, len);
+	line[len] = '\0';
 	return (line);
 }
 
@@ -97,12 +106,16 @@ char	*get_next_line(int fd)
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	stash = read_to_stash(fd, stash);
+	if (!check_n(stash))
+		stash = read_to_stash(fd, stash);
 	if (!stash)
 		return (NULL);
 	line = extract_line(stash);
 	if (!line)
-		return (free(stash), stash = NULL, NULL);
+	{
+		stash = free_both(stash, NULL);
+		return (NULL);
+	}
 	stash = clean_stash(stash);
 	return (line);
 }
